@@ -15,7 +15,7 @@ export const SEED_TASKS: SeedTask[] = [
   { title: 'Reconnect logic for the event stream', description: 'Resync the board after the connection drops.', priority: 'low', assignee: 'Debayan', status: 'todo' },
   { title: 'Keyboard shortcuts', description: '"/" focuses search, "n" opens a new task.', priority: 'low', assignee: '', status: 'backlog' },
   { title: 'Dark mode', description: 'Follow the system colour scheme.', priority: 'low', assignee: 'Manab', status: 'backlog' },
-  { title: 'Load test the event stream', description: 'Check memory with 500 concurrent viewers.', priority: 'medium', assignee: '', status: 'backlog' },
+  { title: 'Load test the event stream', description: 'Check memory with 500 concurrent viewers.', priority: 'medium', assignee: 'Sayantan', status: 'backlog' },
 ];
 
 /** Inserts demo tasks when the board is empty. Returns how many were added. */

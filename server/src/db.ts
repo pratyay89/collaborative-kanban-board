@@ -144,7 +144,7 @@ const SEED_TASKS: Array<Pick<Task, 'title' | 'description' | 'priority' | 'assig
     title: 'Load test the event stream',
     description: 'Check memory with 500 concurrent viewers.',
     priority: 'medium',
-    assignee: '',
+    assignee: 'Sayantan',
     status: 'backlog',
   },
 ];
