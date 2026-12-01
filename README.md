@@ -2,7 +2,7 @@
 
 A real-time Kanban board. Several people can edit the same board at once. Changes from others show up without a page reload.
 
-**Live demo:** _add the deployed URL here_
+**Live demo:** https://kanban-board-3rs1.onrender.com (API: https://kanban-api-865m.onrender.com/api/health). Hosted on Render free tier, so the first load after idle can take ~50 s while the API wakes up.
 
 **Stack:** React 19 + TypeScript (Vite), Node.js + Express 5 + TypeScript, PostgreSQL. Real-time updates use Server-Sent Events.
 
