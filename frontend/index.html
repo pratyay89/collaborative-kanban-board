@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply a saved light/dark choice before first paint (no flash). See src/hooks/useTheme.ts.
+      try {
+        var t = localStorage.getItem('kanban.theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <meta name="description" content="A real-time collaborative Kanban board." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Kanban board</title>

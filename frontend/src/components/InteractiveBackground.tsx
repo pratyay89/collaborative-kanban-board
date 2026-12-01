@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { fx, type FxColor } from '../lib/fx';
+import { THEME_EVENT, currentTheme } from '../hooks/useTheme';
 
 type RGB = [number, number, number];
 type Ripple = { x: number; y: number; rgb: RGB; start: number; strength: number };
@@ -66,7 +67,7 @@ export function InteractiveBackground() {
     const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     let reduced = reduceQuery.matches;
     let palette = readPalette();
-    let dark = darkQuery.matches;
+    let dark = currentTheme() === 'dark';
 
     let width = 0;
     let height = 0;
@@ -323,10 +324,10 @@ export function InteractiveBackground() {
     });
 
     const onScheme = () => {
-      // CSS variables switch with the media query; read them after styles apply.
+      // CSS variables switch with the theme; read them after styles apply.
       requestAnimationFrame(() => {
         palette = readPalette();
-        dark = darkQuery.matches;
+        dark = currentTheme() === 'dark';
         tint = tintTarget = palette.accent;
         schedule();
       });
@@ -354,6 +355,7 @@ export function InteractiveBackground() {
     window.addEventListener('pointerout', onLeave);
     document.addEventListener('visibilitychange', onVisible);
     darkQuery.addEventListener('change', onScheme);
+    window.addEventListener(THEME_EVENT, onScheme);
     reduceQuery.addEventListener('change', onReduce);
 
     return () => {
@@ -367,6 +369,7 @@ export function InteractiveBackground() {
       window.removeEventListener('pointerout', onLeave);
       document.removeEventListener('visibilitychange', onVisible);
       darkQuery.removeEventListener('change', onScheme);
+      window.removeEventListener(THEME_EVENT, onScheme);
       reduceQuery.removeEventListener('change', onReduce);
     };
   }, []);

@@ -6,6 +6,7 @@ import { InteractiveBackground } from './components/InteractiveBackground';
 import { TaskDrawer } from './components/TaskDrawer';
 import { Toasts } from './components/Toasts';
 import { Toolbar } from './components/Toolbar';
+import { useTheme } from './hooks/useTheme';
 import { useToasts } from './hooks/useToasts';
 import { useUrlState } from './hooks/useUrlState';
 import { EMPTY_FILTERS, hasActiveFilters, matchesFilters } from './lib/filters';
@@ -119,6 +120,7 @@ export function App() {
           </div>
           <div className="topbar__right">
             <ConnectionPill state={board.connection} viewers={board.viewers} />
+            <ThemeSwitch />
             <SimulationMenu />
             <button type="button" className="btn btn--primary" onClick={() => setCreating('backlog')}>
               New task
@@ -207,6 +209,35 @@ export function App() {
 
       <Toasts toasts={toasts} onDismiss={dismiss} />
     </div>
+  );
+}
+
+/** Light/dark switch. Follows the system until clicked, then remembers the choice. */
+function ThemeSwitch() {
+  const { theme, toggle } = useTheme();
+  const dark = theme === 'dark';
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label="Dark mode"
+      title={label}
+      className={`theme-switch${dark ? ' is-dark' : ''}`}
+      onClick={toggle}
+    >
+      <svg className="theme-switch__icon theme-switch__icon--sun" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="3.6" fill="currentColor" />
+        <g stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+          <path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" />
+        </g>
+      </svg>
+      <svg className="theme-switch__icon theme-switch__icon--moon" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1Z" fill="currentColor" />
+      </svg>
+      <span className="theme-switch__knob" aria-hidden="true" />
+    </button>
   );
 }
 

@@ -39,8 +39,9 @@
   color-scheme: light;
 }
 
+/* Dark theme: follows the system unless the header switch chose light; the switch can also force dark. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --canvas: #141923;
     --lane: #1b212d;
     --surface: #242b39;
@@ -62,6 +63,28 @@
     --shadow-drawer: -16px 0 40px rgba(0, 0, 0, 0.45);
     color-scheme: dark;
   }
+}
+:root[data-theme='dark'] {
+  --canvas: #141923;
+  --lane: #1b212d;
+  --surface: #242b39;
+  --ink: #e8ebf2;
+  --ink-2: #b4bbca;
+  --ink-3: #8790a3;
+  --line: #313a4c;
+  --line-strong: #414b60;
+  --cobalt: #6f86ff;
+  --cobalt-ink: #0d1430;
+  --cobalt-soft: #26305a;
+  --danger: #ff7b6b;
+  --warn-bg: #3a2f14;
+  --warn-ink: #ffd88a;
+  --mark: #6b5a12;
+  --p-off: #3a4356;
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 14px 32px rgba(0, 0, 0, 0.5);
+  --shadow-drawer: -16px 0 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -309,6 +332,61 @@ mark {
 .presence__viewers {
   padding-left: 8px;
   border-left: 1px solid var(--line);
+}
+
+/* Light/dark switch: a pill with a sun and a moon; the knob slides over the active one. */
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  width: 66px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.theme-switch:hover {
+  border-color: var(--line-strong);
+}
+.theme-switch:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+.theme-switch__icon {
+  position: relative;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  transition: color 0.2s ease;
+}
+.theme-switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cobalt-soft);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.theme-switch.is-dark .theme-switch__knob {
+  transform: translateX(32px);
+}
+.theme-switch:not(.is-dark) .theme-switch__icon--sun,
+.theme-switch.is-dark .theme-switch__icon--moon {
+  color: var(--cobalt);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch__knob,
+  .theme-switch__icon {
+    transition: none;
+  }
 }
 
 /* Visitor counter strip (below the board) */
@@ -699,13 +777,20 @@ mark {
   border: 1.5px dashed var(--line-strong);
 }
 @media (prefers-color-scheme: dark) {
-  .avatar {
+  :root:not([data-theme='light']) .avatar {
     color: hsl(var(--avatar-hue, 220) 70% 88%);
     background: hsl(var(--avatar-hue, 220) 35% 32%);
   }
-  .avatar.avatar--empty {
+  :root:not([data-theme='light']) .avatar.avatar--empty {
     background: transparent;
   }
+}
+:root[data-theme='dark'] .avatar {
+  color: hsl(var(--avatar-hue, 220) 70% 88%);
+  background: hsl(var(--avatar-hue, 220) 35% 32%);
+}
+:root[data-theme='dark'] .avatar.avatar--empty {
+  background: transparent;
 }
 
 /* Quick add */
