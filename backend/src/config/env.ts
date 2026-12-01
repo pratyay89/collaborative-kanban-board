@@ -39,6 +39,20 @@ const schema = z.object({
   CORS_ORIGIN: text(z.string().default('')),
   RATE_LIMIT_PER_MINUTE: number(600, z.number().int().min(0)),
 
+  STATS_TIMEZONE: text(
+    z
+      .string()
+      .refine((tz) => {
+        try {
+          new Intl.DateTimeFormat('en', { timeZone: tz });
+          return true;
+        } catch {
+          return false;
+        }
+      }, 'Expected an IANA time zone such as Asia/Kolkata')
+      .default('Asia/Kolkata'),
+  ),
+
   FAILURE_RATE: number(0, z.number().min(0).max(1)),
   ALLOW_CHAOS: boolean(true),
 });
@@ -59,6 +73,8 @@ export type Env = {
   events: { pgListen: 'auto' | 'on' | 'off'; heartbeatMs: number };
   http: { corsOrigins: string[]; rateLimitPerMinute: number };
   chaos: { failureRate: number; allowHeaders: boolean };
+  /** Time zone that decides when "today" starts for the visitor counter. */
+  statsTimeZone: string;
 };
 
 /** Parses and validates configuration. Throws one readable error listing every bad variable. */
@@ -90,5 +106,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       rateLimitPerMinute: e.RATE_LIMIT_PER_MINUTE,
     },
     chaos: { failureRate: e.FAILURE_RATE, allowHeaders: e.ALLOW_CHAOS },
+    statsTimeZone: e.STATS_TIMEZONE,
   };
 }

@@ -13,6 +13,8 @@ import { SseHub } from './events/sse-hub.js';
 import { createBoardService, type BoardService } from './modules/board/board.service.js';
 import { taskRepository } from './modules/tasks/task.repository.js';
 import { createTaskService, type TaskService } from './modules/tasks/task.service.js';
+import { visitorRepository } from './modules/visitors/visitor.repository.js';
+import { createVisitorService } from './modules/visitors/visitor.service.js';
 import type { Logger } from './utils/logger.js';
 
 export type Container = {
@@ -55,12 +57,19 @@ export function buildContainer(env: Env, logger: Logger): Container {
 
   taskService = createTaskService({ db: pool, transaction, repo: taskRepository });
   const boardService = createBoardService({ db: pool, repo: taskRepository });
+  const visitorService = createVisitorService({
+    db: pool,
+    repo: visitorRepository,
+    timeZone: env.statsTimeZone,
+    onChange: (stats) => hub.broadcast({ type: 'stats', ...stats }),
+  });
 
   const app = createApp({
     http: env.http,
     chaos: env.chaos,
     taskService,
     boardService,
+    visitorService,
     hub,
     health: {
       pingDatabase: async () => {

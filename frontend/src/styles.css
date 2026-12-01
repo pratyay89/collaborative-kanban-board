@@ -311,6 +311,45 @@ mark {
   border-left: 1px solid var(--line);
 }
 
+/* Visitor counter strip (below the board) */
+.visitors {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px 24px;
+}
+.visitors__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.visitors__item strong {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.visitors__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lane-done);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lane-done) 22%, transparent);
+}
+@media (max-width: 900px) {
+  .visitors {
+    padding: 0 16px 16px;
+  }
+}
+
 /* Failure simulation menu */
 .sim {
   position: relative;

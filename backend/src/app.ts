@@ -15,6 +15,8 @@ import type { BoardService } from './modules/board/board.service.js';
 import { createHealthRouter, type HealthProbe } from './modules/health/health.routes.js';
 import { createTaskRouter } from './modules/tasks/task.routes.js';
 import type { TaskService } from './modules/tasks/task.service.js';
+import { createVisitorRouter } from './modules/visitors/visitor.routes.js';
+import type { VisitorService } from './modules/visitors/visitor.service.js';
 import type { Logger } from './utils/logger.js';
 
 export type AppDeps = {
@@ -22,6 +24,7 @@ export type AppDeps = {
   chaos: Env['chaos'];
   taskService: TaskService;
   boardService: BoardService;
+  visitorService: VisitorService;
   hub: SseHub;
   health: HealthProbe;
   logger: Logger;
@@ -55,6 +58,8 @@ export function createApp(deps: AppDeps): Express {
   api.use(createEventsRouter(deps.hub));
 
   api.use(apiRateLimit(deps.http.rateLimitPerMinute));
+  // The visitor counter is not part of the "may fail" demo, so it sits before chaos.
+  api.use(createVisitorRouter(deps.visitorService, () => deps.hub.size));
   api.use(chaos(deps.chaos));
   api.use(createBoardRouter(deps.boardService));
   api.use(createTaskRouter(deps.taskService));
@@ -66,7 +71,16 @@ export function createApp(deps: AppDeps): Express {
     res.json({
       name: 'collaborative-kanban-api',
       status: 'ok',
-      endpoints: ['GET /api/board', 'POST /api/tasks', 'PATCH /api/tasks/:id', 'DELETE /api/tasks/:id', 'GET /api/events', 'GET /api/health'],
+      endpoints: [
+        'GET /api/board',
+        'POST /api/tasks',
+        'PATCH /api/tasks/:id',
+        'DELETE /api/tasks/:id',
+        'GET /api/events',
+        'POST /api/visits',
+        'GET /api/stats',
+        'GET /api/health',
+      ],
     });
   });
 

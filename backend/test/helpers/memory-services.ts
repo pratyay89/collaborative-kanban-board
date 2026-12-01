@@ -5,6 +5,7 @@ import type { BoardService } from '../../src/modules/board/board.service.js';
 import { COLUMNS, POSITION_STEP } from '../../src/modules/tasks/task.constants.js';
 import { TASK_GONE, type TaskService } from '../../src/modules/tasks/task.service.js';
 import type { Task } from '../../src/modules/tasks/task.types.js';
+import type { VisitorService } from '../../src/modules/visitors/visitor.service.js';
 import { HttpError } from '../../src/utils/http-error.js';
 import { silentLogger } from '../../src/utils/logger.js';
 
@@ -57,7 +58,18 @@ export function createMemoryServices() {
     },
   };
 
-  return { tasks, calls, taskService, boardService };
+  const visitors = new Set<string>();
+  const visitorService: VisitorService = {
+    async recordVisit(id) {
+      visitors.add(id);
+      return { totalVisitors: visitors.size, todayVisitors: visitors.size };
+    },
+    async getStats() {
+      return { totalVisitors: visitors.size, todayVisitors: visitors.size };
+    },
+  };
+
+  return { tasks, calls, taskService, boardService, visitorService };
 }
 
 export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps & ReturnType<typeof createMemoryServices> {

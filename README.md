@@ -2,7 +2,7 @@
 
 A real-time Kanban board. Several people can edit the same board at once. Changes from others show up without a page reload.
 
-**Live demo:** https://kanban-board-3rs1.onrender.com (API: https://kanban-api-865m.onrender.com/api/health). Hosted on Render free tier, so the first load after idle can take ~50 s while the API wakes up.
+**Live demo:** https://kanbanboard4fetsusanskriti.onrender.com (API: https://kanban-api-865m.onrender.com/api/health). Hosted on Render free tier, so the first load after idle can take ~50 s while the API wakes up.
 
 **Stack:** React 19 + TypeScript (Vite), Node.js + Express 5 + TypeScript, PostgreSQL. Real-time updates use Server-Sent Events.
 
@@ -78,7 +78,7 @@ All seven requirements in the brief:
 6. **Real-time collaboration:** an SSE stream applies other users' creates, updates and deletes live. Cards changed by someone else are briefly highlighted. The header shows the connection state and how many people are viewing.
 7. **URL state:** `?q=…&priority=high,medium&assignee=Manab&task=<id>`. A refresh or a shared link restores the search, the filters and the open task.
 
-Also included: idempotent creates, server-side validation, rate limiting, security headers, reconnect with resync, dark mode, a mobile layout, and tests.
+Also included: a live visitor counter (people online now, visitors today and in total), idempotent creates, server-side validation, rate limiting, security headers, reconnect with resync, dark mode, a mobile layout, and tests.
 
 **Interactive background.** Behind the board is a field of dots that reacts to what happens:
 

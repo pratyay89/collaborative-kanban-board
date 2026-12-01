@@ -1,6 +1,6 @@
 import { CLIENT_ID } from '../lib/id';
 import { apiUrl } from './base';
-import type { BoardResponse, EditableFields, Task, TaskPatch } from '../types';
+import type { BoardResponse, EditableFields, Task, TaskPatch, VisitorStats } from '../types';
 
 export class ApiError extends Error {
   constructor(
@@ -64,6 +64,8 @@ export const api = {
   createTask: (body: CreateTaskBody) => request<Task>('POST', '/api/tasks', body),
   updateTask: (id: string, patch: TaskPatch) => request<Task>('PATCH', `/api/tasks/${encodeURIComponent(id)}`, patch),
   deleteTask: (id: string) => request<void>('DELETE', `/api/tasks/${encodeURIComponent(id)}`),
+  recordVisit: (visitorId: string) =>
+    request<VisitorStats & { online: number }>('POST', '/api/visits', { visitorId }),
 };
 
 /** GET /api/board with a few quick retries, since the API fails now and then by design. */

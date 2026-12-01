@@ -23,4 +23,18 @@ export const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS tasks_status_position_idx ON tasks (status, position, id);
     `,
   },
+  {
+    // Anonymous visitor counter: one row per browser (a random id kept in localStorage).
+    // No IP addresses or personal data are stored.
+    id: '002_create_visitors',
+    up: `
+      CREATE TABLE IF NOT EXISTS visitors (
+        id         uuid PRIMARY KEY,
+        first_seen timestamptz NOT NULL DEFAULT now(),
+        last_seen  timestamptz NOT NULL DEFAULT now(),
+        visits     integer NOT NULL DEFAULT 1
+      );
+      CREATE INDEX IF NOT EXISTS visitors_last_seen_idx ON visitors (last_seen);
+    `,
+  },
 ];

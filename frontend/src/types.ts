@@ -31,10 +31,14 @@ export type BoardResponse = {
   columns: Array<{ id: string; title: string; tasks: Task[] }>;
 };
 
+/** Anonymous visitor counter (distinct browsers). */
+export type VisitorStats = { totalVisitors: number; todayVisitors: number };
+
 export type StreamMessage =
   | { type: 'ready'; connectionId: string }
   | { type: 'presence'; count: number }
   | { type: 'resync' }
+  | ({ type: 'stats' } & VisitorStats)
   | { type: 'task.created'; task: Task; clientId: string | null }
   | { type: 'task.updated'; task: Task; clientId: string | null }
   | { type: 'task.deleted'; id: string; version: number; clientId: string | null };

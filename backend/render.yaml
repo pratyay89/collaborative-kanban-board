@@ -22,6 +22,9 @@ services:
       # URL of the deployed frontend, e.g. https://kanban-board.vercel.app (comma list allowed)
       - key: CORS_ORIGIN
         sync: false
+      # Many visitors on one Wi-Fi share a public IP, so allow plenty per IP.
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "3000"
       # The brief says the API may fail now and then: 5% of requests return 503.
       - key: FAILURE_RATE
         value: "0.05"

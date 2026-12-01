@@ -92,6 +92,20 @@ describe('HTTP layer (in-memory services)', () => {
     expect(up.body).toMatchObject({ ok: true, database: 'up' });
   });
 
+  it('records visits and reports visitor stats, never failing on purpose', async () => {
+    const app = createApp(testDeps({ chaos: { failureRate: 1, allowHeaders: true } }));
+    const a = randomUUID();
+    const first = await request(app).post('/api/visits').send({ visitorId: a });
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ totalVisitors: 1, todayVisitors: 1, online: 0 });
+    await request(app).post('/api/visits').send({ visitorId: a });
+    await request(app).post('/api/visits').set('X-Simulate-Failure', '1').send({ visitorId: randomUUID() });
+    const stats = await request(app).get('/api/stats');
+    expect(stats.status).toBe(200);
+    expect(stats.body).toMatchObject({ totalVisitors: 2 });
+    expect((await request(app).post('/api/visits').send({ visitorId: 'nope' })).status).toBe(400);
+  });
+
   it('allows the configured origin via CORS, including preflight', async () => {
     const app = createApp(testDeps());
     const pre = await request(app)

@@ -134,6 +134,34 @@ describe.skipIf(!TEST_DB)('API + Postgres', () => {
     expect(events[2]!.version).toBe(3);
   });
 
+  it('counts distinct visitors, total and today, and pushes changes to viewers', async () => {
+    await container.pool.query('DELETE FROM visitors');
+    const received: Json[] = [];
+    const req = http.get(`${base}/api/events`);
+    req.on('response', (res) => res.on('data', (c) => {
+      for (const line of c.toString().split('\n')) if (line.startsWith('data: ')) received.push(JSON.parse(line.slice(6)));
+    }));
+    await new Promise((r) => setTimeout(r, 200));
+
+    const a = randomUUID();
+    const b = randomUUID();
+    expect((await request(base).post('/api/visits').send({ visitorId: a })).body).toMatchObject({ totalVisitors: 1, todayVisitors: 1 });
+    expect((await request(base).post('/api/visits').send({ visitorId: a })).body).toMatchObject({ totalVisitors: 1, todayVisitors: 1 });
+    // A visitor last seen yesterday counts again for "today" but not for "total".
+    await container.pool.query(`UPDATE visitors SET last_seen = now() - interval '2 days' WHERE id = $1`, [a]);
+    await request(base).post('/api/visits').send({ visitorId: b });
+    const before = await request(base).get('/api/stats');
+    expect(before.body).toMatchObject({ totalVisitors: 2, todayVisitors: 1 });
+    const back = await request(base).post('/api/visits').send({ visitorId: a });
+    expect(back.body).toMatchObject({ totalVisitors: 2, todayVisitors: 2 });
+
+    await new Promise((r) => setTimeout(r, 200));
+    req.destroy();
+    const stats = received.filter((m) => m.type === 'stats');
+    // New a, new b, a back today: three changes; the repeat visit by a changed nothing.
+    expect(stats.map((s) => `${s.totalVisitors}/${s.todayVisitors}`)).toEqual(['1/1', '2/1', '2/2']);
+  });
+
   it('leaves the board unchanged when a write is rejected', async () => {
     const before = await request(base).get('/api/board');
     const bad = await create({ title: 'x'.repeat(201) });

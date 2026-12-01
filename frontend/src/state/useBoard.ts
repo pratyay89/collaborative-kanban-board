@@ -4,7 +4,8 @@ import { ApiError, api, getBoardWithRetry } from '../api/client';
 import { fx } from '../lib/fx';
 import { CLIENT_ID, uuid } from '../lib/id';
 import { POSITION_STEP } from '../lib/position';
-import type { BoardResponse, EditableFields, StreamMessage, Task, TaskEvent, TaskPatch } from '../types';
+import { getVisitorId } from '../lib/visitor';
+import type { BoardResponse, EditableFields, StreamMessage, Task, TaskEvent, TaskPatch, VisitorStats } from '../types';
 import { boardReducer, initialBoardState, selectPendingIds, selectVisibleTasks } from './boardState';
 
 export type ConnectionState = 'connecting' | 'live' | 'reconnecting';
@@ -33,6 +34,7 @@ export function useBoard(notify: Notify) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [connection, setConnection] = useState<ConnectionState>('connecting');
   const [viewers, setViewers] = useState(1);
+  const [visitors, setVisitors] = useState<VisitorStats | null>(null);
   const [flashing, setFlashing] = useState<ReadonlySet<string>>(new Set());
 
   const visible = useMemo(() => selectVisibleTasks(state), [state]);
@@ -129,6 +131,9 @@ export function useBoard(notify: Notify) {
           case 'presence':
             setViewers(Math.max(1, msg.count));
             return;
+          case 'stats':
+            setVisitors({ totalVisitors: msg.totalVisitors, todayVisitors: msg.todayVisitors });
+            return;
           case 'resync':
             void resync();
             return;
@@ -166,6 +171,27 @@ export function useBoard(notify: Notify) {
   useEffect(() => {
     const timers = flashTimers.current;
     return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
+
+  // ---- Visitor counter: count this visit once per page load ------------
+  // Later changes from other visitors arrive as `stats` events on the stream.
+  useEffect(() => {
+    let cancelled = false;
+    const visitorId = getVisitorId();
+    void (async () => {
+      for (let attempt = 0; attempt < 4 && !cancelled; attempt++) {
+        try {
+          const stats = await api.recordVisit(visitorId);
+          if (!cancelled) setVisitors({ totalVisitors: stats.totalVisitors, todayVisitors: stats.todayVisitors });
+          return;
+        } catch {
+          await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ---- Mutations --------------------------------------------------------
@@ -278,6 +304,7 @@ export function useBoard(notify: Notify) {
     load,
     connection,
     viewers,
+    visitors,
     createTask,
     updateTask,
     deleteTask,

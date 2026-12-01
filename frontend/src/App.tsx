@@ -13,7 +13,7 @@ import { fx, statusColor } from './lib/fx';
 import { POSITION_STEP, positionForDrop } from './lib/position';
 import { groupByStatus } from './state/boardState';
 import { useBoard, type ConnectionState } from './state/useBoard';
-import { COLUMNS, STATUSES, isStatus, type EditableFields, type TaskPatch } from './types';
+import { COLUMNS, STATUSES, isStatus, type EditableFields, type TaskPatch, type VisitorStats } from './types';
 
 export function App() {
   const { toasts, dismiss, notify } = useToasts();
@@ -171,6 +171,8 @@ export function App() {
         )}
       </main>
 
+      <VisitorStrip online={board.connection === 'live' ? board.viewers : null} stats={board.visitors} />
+
       {openTaskId && board.load.status !== 'loading' && (
         <TaskDrawer
           key={openTaskId}
@@ -205,6 +207,30 @@ export function App() {
 
       <Toasts toasts={toasts} onDismiss={dismiss} />
     </div>
+  );
+}
+
+const formatCount = new Intl.NumberFormat('en-IN');
+
+/** Small "who's here" section: people online now, plus distinct visitors in total and today. */
+function VisitorStrip({ online, stats }: { online: number | null; stats: VisitorStats | null }) {
+  const show = (n: number | null | undefined) => (n == null ? '–' : formatCount.format(n));
+  return (
+    <footer className="visitors" aria-label="Visitors">
+      <div className="visitors__item visitors__item--live">
+        <span className="visitors__dot" aria-hidden="true" />
+        <strong>{show(online)}</strong>
+        <span>online now</span>
+      </div>
+      <div className="visitors__item">
+        <strong>{show(stats?.todayVisitors)}</strong>
+        <span>visitors today</span>
+      </div>
+      <div className="visitors__item">
+        <strong>{show(stats?.totalVisitors)}</strong>
+        <span>visitors in total</span>
+      </div>
+    </footer>
   );
 }
 

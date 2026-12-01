@@ -14,4 +14,6 @@ export type StreamMessage =
   /** Number of open streams (people viewing the board). */
   | { type: 'presence'; count: number }
   /** Events may have been missed (e.g. the LISTEN connection dropped): refetch the board. */
-  | { type: 'resync' };
+  | { type: 'resync' }
+  /** Visitor counter changed (new visitor, or first visit today). */
+  | { type: 'stats'; totalVisitors: number; todayVisitors: number };

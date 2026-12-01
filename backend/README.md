@@ -57,6 +57,7 @@ Every variable is optional. All of them are validated at startup, and one bad va
 | `FAILURE_RATE` | `0` | Share of API requests (0 to 1) that fail with 503, to exercise the frontend's rollback |
 | `ALLOW_CHAOS` | `true` | Let clients force failures and latency with `X-Simulate-*` headers |
 | `RATE_LIMIT_PER_MINUTE` | `600` | Per-IP limit. `0` turns it off |
+| `STATS_TIMEZONE` | `Asia/Kolkata` | Time zone that decides when "visitors today" resets |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` or `silent`. Logs are JSON when `NODE_ENV=production` |
 
 ## API
@@ -67,7 +68,9 @@ Every variable is optional. All of them are validated at startup, and one bad va
 | POST | `/api/tasks` | `title` is required. Optional: `id` (UUID), `description`, `priority`, `assignee`, `status`, `position`. Returns 201, or 200 if that `id` already exists |
 | PATCH | `/api/tasks/:id` | Any non-empty subset of `title`, `description`, `priority`, `assignee`, `status`, `position` |
 | DELETE | `/api/tasks/:id` | 204, or 404 if it's already gone |
-| GET | `/api/events` | SSE: `ready`, `presence`, `resync`, `task.created`, `task.updated`, `task.deleted` |
+| GET | `/api/events` | SSE: `ready`, `presence`, `stats`, `resync`, `task.created`, `task.updated`, `task.deleted` |
+| POST | `/api/visits` | Body `{ visitorId }` (a UUID the browser keeps in localStorage). Records a visit; returns `{ totalVisitors, todayVisitors, online }` |
+| GET | `/api/stats` | Same numbers without recording a visit |
 | GET | `/api/health` | Database and event status, for platform health checks |
 
 - Tasks follow the brief's `Task` shape, plus `version`, which goes up by one on every write.
@@ -89,6 +92,7 @@ src/
     tasks/             constants, types, schema, mapper, repository, service, controller, routes
     board/             GET /board (groups tasks by column)
     health/            GET /health
+    visitors/          anonymous visitor counter: POST /visits, GET /stats
   utils/               HttpError, logger
 ```
 
@@ -107,6 +111,8 @@ src/
 At startup the listener sends itself a test notification. If it never arrives (some poolers and embedded databases accept `LISTEN` but drop notifications), the server falls back instead of silently losing events. If the `LISTEN` connection drops later, it reconnects and tells clients to `resync`.
 
 **Positions are fractional numbers**, so a drag writes a single row. When two neighbours get closer than 1e-6, the service renumbers that column in the same transaction (under an advisory lock) and broadcasts the moved tasks.
+
+**Visitor counter.** Each browser keeps a random id in localStorage and posts it once per page load. The `visitors` table stores only that id and timestamps: no IP addresses or personal data. When the totals change, a `stats` event pushes them to everyone viewing. "Online now" is the number of open event streams. Counts are cached for 5 seconds so busy page loads stay cheap.
 
 **Idempotent creates.** The frontend generates task ids, so a retried POST returns the existing task instead of making a duplicate.
 
