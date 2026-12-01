@@ -43,7 +43,7 @@ describe.skipIf(!TEST_DB)('API', () => {
     request(base).post('/api/tasks').set('x-client-id', clientId).send(body);
 
   it('creates, reads, updates and deletes a task', async () => {
-    const created = await create({ title: 'Ship it', priority: 'high', status: 'todo', assignee: 'Meera' });
+    const created = await create({ title: 'Ship it', priority: 'high', status: 'todo', assignee: 'Manab' });
     expect(created.status).toBe(201);
     expect(created.body).toMatchObject({ title: 'Ship it', priority: 'high', status: 'todo', version: 1 });
 

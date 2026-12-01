@@ -76,7 +76,7 @@ All seven requirements in the brief:
 4. **Task details:** a drawer to view and edit title, description, priority, assignee and status, and to delete.
 5. **Optimistic updates:** every change shows at once. If the API fails, only that change is undone and a toast explains it, with a Retry button.
 6. **Real-time collaboration:** an SSE stream applies other users' creates, updates and deletes live. Cards changed by someone else are briefly highlighted. The header shows the connection state and how many people are viewing.
-7. **URL state:** `?q=…&priority=high,medium&assignee=Meera&task=<id>`. A refresh or a shared link restores the search, the filters and the open task.
+7. **URL state:** `?q=…&priority=high,medium&assignee=Manab&task=<id>`. A refresh or a shared link restores the search, the filters and the open task.
 
 Also included: idempotent creates, server-side validation, rate limiting, security headers, reconnect with resync, dark mode, a mobile layout, and tests.
 

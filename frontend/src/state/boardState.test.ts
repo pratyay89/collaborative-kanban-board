@@ -9,7 +9,7 @@ const task = (over: Partial<Task> = {}): Task => ({
   title: 'Write tests',
   description: '',
   priority: 'medium',
-  assignee: 'Meera',
+  assignee: 'Manab',
   status: 'todo',
   position: 1024,
   updatedAt: '2026-11-30T00:00:00.000Z',
@@ -39,14 +39,14 @@ describe('optimistic updates', () => {
       mutation: { id: 'm1', kind: 'update', taskId: 'a', patch: { status: 'done' } },
     });
     // Another user edits the description while our move is in flight.
-    s = boardReducer(s, { type: 'remote/upsert', task: task({ description: 'From Rahul', version: 2 }) });
+    s = boardReducer(s, { type: 'remote/upsert', task: task({ description: 'From Nilimesh', version: 2 }) });
     const during = selectVisibleTasks(s).a!;
     expect(during.status).toBe('done'); // our pending move stays on top
-    expect(during.description).toBe('From Rahul'); // their edit is visible
+    expect(during.description).toBe('From Nilimesh'); // their edit is visible
     s = boardReducer(s, { type: 'mutation/failure', mutationId: 'm1' });
     const after = selectVisibleTasks(s).a!;
     expect(after.status).toBe('todo');
-    expect(after.description).toBe('From Rahul');
+    expect(after.description).toBe('From Nilimesh');
   });
 
   it('keeps a later pending change when an earlier one fails', () => {
@@ -57,12 +57,12 @@ describe('optimistic updates', () => {
     });
     s = boardReducer(s, {
       type: 'mutation/start',
-      mutation: { id: 'm2', kind: 'update', taskId: 'a', patch: { assignee: 'Rahul' } },
+      mutation: { id: 'm2', kind: 'update', taskId: 'a', patch: { assignee: 'Nilimesh' } },
     });
     s = boardReducer(s, { type: 'mutation/failure', mutationId: 'm1' });
     const t = selectVisibleTasks(s).a!;
     expect(t.priority).toBe('medium');
-    expect(t.assignee).toBe('Rahul');
+    expect(t.assignee).toBe('Nilimesh');
   });
 
   it('restores a task whose delete failed', () => {
@@ -154,15 +154,15 @@ describe('ordering', () => {
 
 describe('filters and URL', () => {
   it('round-trips through the query string', () => {
-    const f = parseFilters('?q=login&priority=high,low,bogus&assignee=Meera&task=123');
-    expect(f).toEqual({ q: 'login', priorities: ['low', 'high'], assignee: 'Meera' });
-    expect(writeFilters('?task=123', f)).toBe('?task=123&q=login&priority=low%2Chigh&assignee=Meera');
+    const f = parseFilters('?q=login&priority=high,low,bogus&assignee=Manab&task=123');
+    expect(f).toEqual({ q: 'login', priorities: ['low', 'high'], assignee: 'Manab' });
+    expect(writeFilters('?task=123', f)).toBe('?task=123&q=login&priority=low%2Chigh&assignee=Manab');
   });
 
   it('combines search with both filters', () => {
-    const t = task({ title: 'Fix login bug', priority: 'high', assignee: 'Meera' });
-    expect(matchesFilters(t, { q: 'LOGIN', priorities: ['high'], assignee: 'meera' })).toBe(true);
-    expect(matchesFilters(t, { q: 'login', priorities: ['low'], assignee: 'Meera' })).toBe(false);
+    const t = task({ title: 'Fix login bug', priority: 'high', assignee: 'Manab' });
+    expect(matchesFilters(t, { q: 'LOGIN', priorities: ['high'], assignee: 'manab' })).toBe(true);
+    expect(matchesFilters(t, { q: 'login', priorities: ['low'], assignee: 'Manab' })).toBe(false);
     expect(matchesFilters(t, { q: 'signup', priorities: [], assignee: null })).toBe(false);
     expect(matchesFilters(task({ assignee: '' }), { q: '', priorities: [], assignee: 'unassigned' })).toBe(true);
   });

@@ -14,7 +14,7 @@ function replaceSearch(search: string) {
 
 /**
  * Search text, filters and the open task live in the query string
- * (?q=login&priority=high,medium&assignee=Meera&task=<id>), so a refresh or a
+ * (?q=login&priority=high,medium&assignee=Manab&task=<id>), so a refresh or a
  * shared link restores the same view.
  */
 export function useUrlState() {

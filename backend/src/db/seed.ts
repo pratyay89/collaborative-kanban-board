@@ -6,15 +6,15 @@ import type { Logger } from '../utils/logger.js';
 type SeedTask = { title: string; description: string; priority: Priority; assignee: string; status: Status };
 
 export const SEED_TASKS: SeedTask[] = [
-  { title: 'Define API contract for board events', description: 'Document payloads for task.created, task.updated and task.deleted.', priority: 'high', assignee: 'Ananya', status: 'done' },
-  { title: 'Set up PostgreSQL schema', description: 'Tasks table with fractional positions and a per-task version counter.', priority: 'medium', assignee: 'Rahul', status: 'done' },
-  { title: 'Drag and drop between columns', description: 'Reorder within a column and move across columns. Persist status and position.', priority: 'high', assignee: 'Arjun', status: 'in_progress' },
-  { title: 'Optimistic updates with rollback', description: 'Apply changes instantly. Undo only the failed change if the API rejects it.', priority: 'high', assignee: 'Arjun', status: 'in_progress' },
-  { title: 'Search and filter toolbar', description: 'Title search plus priority and assignee filters, synced to the URL.', priority: 'medium', assignee: 'Meera', status: 'todo' },
-  { title: 'Task detail drawer', description: 'Edit description, priority, assignee and status without leaving the board.', priority: 'medium', assignee: 'Rahul', status: 'todo' },
-  { title: 'Reconnect logic for the event stream', description: 'Resync the board after the connection drops.', priority: 'low', assignee: 'Ananya', status: 'todo' },
+  { title: 'Define API contract for board events', description: 'Document payloads for task.created, task.updated and task.deleted.', priority: 'high', assignee: 'Debayan', status: 'done' },
+  { title: 'Set up PostgreSQL schema', description: 'Tasks table with fractional positions and a per-task version counter.', priority: 'medium', assignee: 'Nilimesh', status: 'done' },
+  { title: 'Drag and drop between columns', description: 'Reorder within a column and move across columns. Persist status and position.', priority: 'high', assignee: 'Shanif', status: 'in_progress' },
+  { title: 'Optimistic updates with rollback', description: 'Apply changes instantly. Undo only the failed change if the API rejects it.', priority: 'high', assignee: 'Shanif', status: 'in_progress' },
+  { title: 'Search and filter toolbar', description: 'Title search plus priority and assignee filters, synced to the URL.', priority: 'medium', assignee: 'Manab', status: 'todo' },
+  { title: 'Task detail drawer', description: 'Edit description, priority, assignee and status without leaving the board.', priority: 'medium', assignee: 'Nilimesh', status: 'todo' },
+  { title: 'Reconnect logic for the event stream', description: 'Resync the board after the connection drops.', priority: 'low', assignee: 'Debayan', status: 'todo' },
   { title: 'Keyboard shortcuts', description: '"/" focuses search, "n" opens a new task.', priority: 'low', assignee: '', status: 'backlog' },
-  { title: 'Dark mode', description: 'Follow the system colour scheme.', priority: 'low', assignee: 'Meera', status: 'backlog' },
+  { title: 'Dark mode', description: 'Follow the system colour scheme.', priority: 'low', assignee: 'Manab', status: 'backlog' },
   { title: 'Load test the event stream', description: 'Check memory with 500 concurrent viewers.', priority: 'medium', assignee: '', status: 'backlog' },
 ];
 

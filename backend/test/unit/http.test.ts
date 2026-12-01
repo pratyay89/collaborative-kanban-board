@@ -18,9 +18,9 @@ describe('HTTP layer (in-memory services)', () => {
     const res = await request(createApp(deps))
       .post('/api/tasks')
       .set('X-Client-Id', 'tab-1')
-      .send({ title: '  Write tests  ', assignee: ' Meera ' });
+      .send({ title: '  Write tests  ', assignee: ' Manab ' });
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ title: 'Write tests', assignee: 'Meera', priority: 'medium', status: 'backlog' });
+    expect(res.body).toMatchObject({ title: 'Write tests', assignee: 'Manab', priority: 'medium', status: 'backlog' });
     expect(deps.calls).toEqual([{ op: 'create', clientId: 'tab-1' }]);
   });
 
